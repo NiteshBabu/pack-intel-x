@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr
@@ -7,7 +6,7 @@ from pydantic import BaseModel, EmailStr
 
 class CustomerBase(BaseModel):
     email: EmailStr
-    full_name: Optional[str] = None
+    full_name: str | None = None
 
 
 class CustomerCreate(CustomerBase):

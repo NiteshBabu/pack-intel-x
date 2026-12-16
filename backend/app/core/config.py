@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # Tavily
     TAVILY_API_KEY: str
 
+    # Internal API
+    INTERNAL_API_KEY: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

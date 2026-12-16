@@ -59,3 +59,48 @@ async def client():
         transport=ASGITransport(app=app), base_url="http://test"
     ) as ac:
         yield ac
+
+
+@pytest.fixture
+async def customer_token(client: AsyncClient):
+    await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "customer_a@example.com",
+            "password": "password123",
+            "full_name": "Customer A",
+        },
+    )
+    login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "customer_a@example.com", "password": "password123"},
+    )
+    token = login.json()["access_token"]
+    # Get customer ID from /me
+    me = await client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    customer_id = me.json()["id"]
+    return token, customer_id
+
+
+@pytest.fixture
+async def customer_token_b(client: AsyncClient):
+    await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "customer_b@example.com",
+            "password": "password123",
+            "full_name": "Customer B",
+        },
+    )
+    login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "customer_b@example.com", "password": "password123"},
+    )
+    token = login.json()["access_token"]
+    me = await client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    customer_id = me.json()["id"]
+    return token, customer_id

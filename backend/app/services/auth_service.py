@@ -1,14 +1,10 @@
-from typing import Optional
-
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.config import get_settings
 from app.core.exceptions import ConflictException, UnauthorizedException
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.customer import Customer
 from app.schemas.auth import CustomerCreate, CustomerResponse
-
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 settings = get_settings()
 
@@ -43,7 +39,7 @@ async def authenticate_customer(
     return customer
 
 
-async def get_customer_by_id(db: AsyncSession, customer_id) -> Optional[Customer]:
+async def get_customer_by_id(db: AsyncSession, customer_id) -> Customer | None:
     result = await db.execute(select(Customer).where(Customer.id == customer_id))
     return result.scalar_one_or_none()
 
