@@ -1,6 +1,5 @@
 import uuid
 from datetime import datetime
-from typing import Optional
 
 from app.core.database import Base
 from sqlalchemy import Boolean, DateTime, String, func

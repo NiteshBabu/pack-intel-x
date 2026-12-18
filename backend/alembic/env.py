@@ -12,7 +12,7 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from app.core.config import get_settings
 from app.core.database import Base
-from app.models import analysis, customer, email_delivery
+from app.models import analysis, connected_email, customer, email_delivery
 
 config = context.config
 

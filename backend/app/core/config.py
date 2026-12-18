@@ -33,6 +33,18 @@ class Settings(BaseSettings):
     # Tavily
     TAVILY_API_KEY: str
 
+    # Google OAuth
+    GOOGLE_CLIENT_ID: str
+    GOOGLE_CLIENT_SECRET: str
+    GOOGLE_REDIRECT_URI: str
+    GOOGLE_OAUTH_SCOPES: list[str] = [
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "openid",
+    ]
+
+    FRONTEND_URL: str = "http://localhost:3000"
+
     # Internal API
     INTERNAL_API_KEY: str
 

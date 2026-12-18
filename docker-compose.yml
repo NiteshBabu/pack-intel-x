@@ -37,13 +37,20 @@ services:
       context: ./n8n
       dockerfile: Dockerfile
     container_name: packintelx-n8n
+    env_file:
+      - .env
     environment:
-      - N8N_HOST=localhost
+      - N8N_HOST=0.0.0.0
       - N8N_LISTEN_ADDRESS=0.0.0.0
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
       - N8N_WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
       - GENERIC_TIMEZONE=UTC
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "5678:5678"
     volumes:

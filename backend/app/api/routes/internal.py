@@ -1,14 +1,15 @@
 from typing import Any
 from uuid import UUID
 
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+from sqlalchemy import select
+
 from app.api.deps import get_db
 from app.core.config import get_settings
 from app.core.exceptions import NotFoundException, UnauthorizedException
 from app.models.analysis import Analysis
 from app.models.customer import Customer
 from app.services.email_service import send_analysis_email
-from fastapi import APIRouter, Depends, Header, HTTPException, status
-from sqlalchemy import select
 
 settings = get_settings()
 
@@ -58,12 +59,12 @@ async def internal_email_send(
         raise NotFoundException("Customer not found")
 
     try:
-        await send_analysis_email(
+        result = await send_analysis_email(
             db=db,
             analysis=analysis,
             customer=customer,
             recipient_email=recipient_email,
         )
-        return {"status": "sent", "analysis_id": str(analysis_id)}
+        return {"status": "sent", "analysis_id": str(analysis_id), "detail": result}
     except Exception as exc:
         return {"status": "failed", "error": str(exc)}
