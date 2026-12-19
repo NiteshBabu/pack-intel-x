@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -22,6 +23,7 @@ from app.services.n8n_service import build_n8n_payload, trigger_analysis_webhook
 from fastapi import APIRouter, Depends, status
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
 
@@ -55,8 +57,14 @@ async def create_analysis_endpoint(
 
     try:
         await trigger_analysis_webhook(payload)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.exception(
+            "Failed to trigger n8n webhook for analysis %s "
+            "(company=%s, customer=%s); analysis remains queued",
+            analysis.id,
+            analysis.company_name,
+            analysis.customer_id,
+        )
 
     return analysis
 

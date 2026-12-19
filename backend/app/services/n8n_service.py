@@ -1,8 +1,11 @@
+import logging
 from typing import Any
 
 import httpx
 from app.core.config import get_settings
 from app.core.security import generate_hmac_signature
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -34,6 +37,14 @@ async def trigger_analysis_webhook(payload: dict[str, Any]) -> httpx.Response:
             json=payload,
             headers={"Content-Type": "application/json"},
         )
+    if response.status_code >= 400:
+        logger.error(
+            "n8n webhook failed for analysis %s: status=%s body=%s",
+            payload.get("analysis_id"),
+            response.status_code,
+            response.text[:1000],
+        )
+        response.raise_for_status()
     return response
 
 

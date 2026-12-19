@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class AnalysisStatusEnum(str):
@@ -12,8 +12,10 @@ class AnalysisStatusEnum(str):
 
 
 class CompetitorBase(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     name: str
-website: str | None = None
+    website: str | None = None
 
 
 class AnalysisCreate(BaseModel):

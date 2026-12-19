@@ -38,6 +38,70 @@ class TestAnalyses:
         assert len(data["competitors"]) == 2
         assert len(data["priorities"]) == 2
 
+    async def test_create_analysis_forwards_competitor_email_to_webhook(
+        self, client: AsyncClient, customer_token, monkeypatch
+    ):
+        token, _ = customer_token
+        captured = {}
+
+        async def fake_trigger(payload):
+            captured["payload"] = payload
+
+        monkeypatch.setattr(
+            "app.api.routes.analyses.trigger_analysis_webhook", fake_trigger
+        )
+
+        response = await client.post(
+            "/api/v1/analyses",
+            json={
+                "company_name": "EmailCompetitorCompany",
+                "competitors": [
+                    {
+                        "name": "Competitor A",
+                        "website": "https://competa.com",
+                        "email": "competitor.a@example.com",
+                    }
+                ],
+                "priorities": [],
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 201
+
+        competitors = response.json()["competitors"]
+        assert len(competitors) == 1
+        assert competitors[0]["email"] == "competitor.a@example.com"
+        assert (
+            captured["payload"]["competitors"][0]["email"]
+            == "competitor.a@example.com"
+        )
+
+    async def test_create_analysis_survives_webhook_failure(
+        self, client: AsyncClient, customer_token, monkeypatch
+    ):
+        token, _ = customer_token
+
+        async def failing_trigger(payload):
+            raise RuntimeError("webhook down")
+
+        monkeypatch.setattr(
+            "app.api.routes.analyses.trigger_analysis_webhook",
+            failing_trigger,
+        )
+
+        response = await client.post(
+            "/api/v1/analyses",
+            json={
+                "company_name": "WebhookFailCompany",
+                "competitors": [],
+                "priorities": [],
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        # Dispatch failure is logged but must not fail analysis creation
+        assert response.status_code == 201
+        assert response.json()["status"] == "queued"
+
     async def test_create_analysis_no_token(self, client: AsyncClient):
         response = await client.post(
             "/api/v1/analyses",

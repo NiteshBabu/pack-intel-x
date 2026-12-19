@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from app.models.customer import Customer
 from app.services.email_service import send_analysis_email
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/internal", tags=["internal"])
 
@@ -67,4 +69,11 @@ async def internal_email_send(
         )
         return {"status": "sent", "analysis_id": str(analysis_id), "detail": result}
     except Exception as exc:
+        logger.exception(
+            "Failed to send analysis email for analysis %s "
+            "(customer %s, recipient %s)",
+            analysis_id,
+            customer_id,
+            recipient_email,
+        )
         return {"status": "failed", "error": str(exc)}

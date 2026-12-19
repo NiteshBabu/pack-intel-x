@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from app.api.deps import get_current_customer_id, get_db
 from app.core.config import get_settings
@@ -79,10 +80,14 @@ async def google_callback(
     if token_response.get("refresh_token"):
         refresh_encrypted = encrypt_token(token_response["refresh_token"])
 
+    expires_in = token_response.get("expires_in", 3600)
+    token_expires_at = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
+
     if existing:
         existing.email = email
         existing.access_token_encrypted = encrypted
         existing.refresh_token_encrypted = refresh_encrypted
+        existing.token_expires_at = token_expires_at
         await db.commit()
     else:
         account = ConnectedEmailAccount(
@@ -90,6 +95,7 @@ async def google_callback(
             email=email,
             access_token_encrypted=encrypted,
             refresh_token_encrypted=refresh_encrypted,
+            token_expires_at=token_expires_at,
         )
         db.add(account)
         await db.commit()

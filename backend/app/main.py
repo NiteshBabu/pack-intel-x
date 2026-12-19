@@ -3,18 +3,21 @@ from contextlib import asynccontextmanager
 from app.api.routes import analyses, auth, integrations, internal, webhooks
 from app.core.config import get_settings
 from app.core.database import close_db, init_db
+from app.core.logging_config import setup_logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    setup_logging(get_settings())
     init_db()
     yield
     await close_db()
 
 
 settings = get_settings()
+setup_logging(settings)
 
 app = FastAPI(
     title=settings.APP_NAME,
